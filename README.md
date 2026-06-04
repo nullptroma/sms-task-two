@@ -77,17 +77,3 @@ dotnet run --project src/Sms.TaskTwo.Avalonia/Sms.TaskTwo.Avalonia.csproj
 ### Linux
 
 - Запись в `~/.config/environment.d/` (systemd `KEY=value`); переменные подхватываются после перезапуска login-сессии.
-
-## Предположения (ТЗ)
-
-1. Колонка «Поле» — только имена из `appsettings.json`, без добавления новых строк вручную.
-2. Значения по умолчанию показываются в UI, в ОС записываются при первом изменении пользователем.
-3. Pixel-perfect вёрстка не требуется; элементы стилизованы по макету (заголовок, DataGrid, кнопки «−» / «×»).
-
-## WPF
-
-```bash
-dotnet run --project src/Sms.TaskTwo.Wpf/Sms.TaskTwo.Wpf.csproj
-```
-
-Конфигурация: [`src/Sms.TaskTwo.Wpf/appsettings.json`](src/Sms.TaskTwo.Wpf/appsettings.json) (аналогично Avalonia).
