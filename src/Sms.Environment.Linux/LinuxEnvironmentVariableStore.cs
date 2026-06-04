@@ -1,5 +1,3 @@
-using Sms.Environment;
-
 namespace Sms.Environment.Linux;
 
 public sealed class LinuxEnvironmentVariableStore : IEnvironmentVariableStore
