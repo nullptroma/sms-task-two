@@ -49,7 +49,7 @@ public sealed class EnvironmentVariablesService
                 continue;
             }
 
-            var value = ResolveValue(name);
+            var value = ResolveRequiredValue(name);
             _store.Set(name, value);
             _log.WriteLine(
                 $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [INFO] Created configured variable: {name}={value}");
@@ -64,7 +64,7 @@ public sealed class EnvironmentVariablesService
 
         foreach (var name in _options.Names)
         {
-            rows.Add(CreateRow(name, ResolveValue(name)));
+            rows.Add(CreateRow(name, ResolveRequiredValue(name)));
             knownNames.Add(name);
         }
 
@@ -72,7 +72,7 @@ public sealed class EnvironmentVariablesService
         {
             if (knownNames.Add(name))
             {
-                rows.Add(CreateRow(name, ResolveValue(name)));
+                rows.Add(CreateRow(name, ResolveRequiredValue(name)));
             }
         }
 
@@ -89,7 +89,7 @@ public sealed class EnvironmentVariablesService
                 continue;
             }
 
-            rows.Add(CreateRow(pair.Key, pair.Value));
+            rows.Add(CreateRow(pair.Key, ResolveRequiredValue(pair.Key)));
         }
 
         return rows;
@@ -137,14 +137,17 @@ public sealed class EnvironmentVariablesService
     public EnvironmentVariableRow GetRowSnapshot(string name)
     {
         ReloadMetadata();
-        return CreateRow(name, ResolveValue(name));
+        return CreateRow(name, ResolveRequiredValue(name));
     }
 
-    public string GetDisplayValue(string name) => ResolveValue(name);
+    public string GetDisplayValue(string name) => ResolveRequiredValue(name);
+
+    public string? GetProcessValue(string name) =>
+        _store.GetProcessEnvironment().TryGetValue(name, out var value) ? value : null;
 
     public void SaveValue(string name, string value)
     {
-        var previous = _store.Get(name);
+        var previous = _store.GetUserPersistedValue(name);
         _store.Set(name, value);
         _log.WriteLine(
             $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [INFO] Changed value: {name}={value} (previous: {previous ?? "<none>"})");
@@ -183,7 +186,7 @@ public sealed class EnvironmentVariablesService
             return;
         }
 
-        var previous = _store.Get(name);
+        var previous = _store.GetUserPersistedValue(name);
         _store.RemoveFromUserStore(name);
         _log.WriteLine(
             $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [INFO] Removed from user store: {name} (previous: {previous ?? "<none>"})");
@@ -215,17 +218,21 @@ public sealed class EnvironmentVariablesService
         string.Equals(name, _options.CommentsVariableName, StringComparison.Ordinal)
         || string.Equals(name, _options.CustomVariablesVariableName, StringComparison.Ordinal);
 
-    private string ResolveValue(string name)
+    private string ResolveRequiredValue(string name)
     {
-        var existing = _store.Get(name);
-        if (existing is not null)
+        if (_store.GetUserPersistedValue(name) is { } persisted)
         {
-            return existing;
+            return persisted;
         }
 
-        if (_options.Defaults.TryGetValue(name, out var defaultValue))
+        if (_configuredNames.Contains(name) || _customNames.Contains(name))
         {
-            return defaultValue;
+            if (_options.Defaults.TryGetValue(name, out var defaultValue))
+            {
+                return defaultValue;
+            }
+
+            return string.Empty;
         }
 
         return string.Empty;

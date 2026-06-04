@@ -36,6 +36,16 @@ public sealed class LinuxEnvironmentVariableStore : IEnvironmentVariableStore
         return System.Environment.GetEnvironmentVariable(name);
     }
 
+    public string? GetUserPersistedValue(string name)
+    {
+        if (LoadMergedFromDirectory().TryGetValue(name, out var value))
+        {
+            return value;
+        }
+
+        return null;
+    }
+
     public void Set(string name, string value)
     {
         try

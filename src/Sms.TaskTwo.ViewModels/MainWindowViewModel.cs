@@ -35,6 +35,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     partial void OnNewVariableNameChanged(string value) => AddVariableCommand.NotifyCanExecuteChanged();
 
+    [RelayCommand]
+    private void Refresh()
+    {
+        SyncRowsFromService();
+        RefreshProcessStates();
+    }
+
     [RelayCommand(CanExecute = nameof(CanAddVariable))]
     private void AddVariable()
     {
@@ -120,6 +127,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 MoveItem(Rows, currentIndex, targetIndex);
             }
+        }
+
+        RefreshProcessStates();
+    }
+
+    private void RefreshProcessStates()
+    {
+        foreach (var row in Rows)
+        {
+            row.RefreshActualValue(_service.GetProcessValue(row.Field));
         }
     }
 

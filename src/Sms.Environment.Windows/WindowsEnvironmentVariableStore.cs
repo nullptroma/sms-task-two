@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Microsoft.Win32;
 using Sms.Environment;
 
 namespace Sms.Environment.Windows;
@@ -7,14 +8,23 @@ public sealed class WindowsEnvironmentVariableStore : IEnvironmentVariableStore
 {
     private const int HWND_BROADCAST = 0xffff;
     private const int WM_SETTINGCHANGE = 0x001A;
+    private const string EnvironmentKeyPath = "Environment";
 
     public string? Get(string name) =>
-        System.Environment.GetEnvironmentVariable(name, EnvironmentVariableTarget.User)
+        GetUserPersistedValue(name)
         ?? System.Environment.GetEnvironmentVariable(name, EnvironmentVariableTarget.Process);
+
+    public string? GetUserPersistedValue(string name)
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(EnvironmentKeyPath);
+        return key?.GetValue(name) as string;
+    }
 
     public void Set(string name, string value)
     {
-        System.Environment.SetEnvironmentVariable(name, value, EnvironmentVariableTarget.User);
+        using var key = Registry.CurrentUser.OpenSubKey(EnvironmentKeyPath, writable: true)
+            ?? Registry.CurrentUser.CreateSubKey(EnvironmentKeyPath, writable: true);
+        key.SetValue(name, value, RegistryValueKind.ExpandString);
         System.Environment.SetEnvironmentVariable(name, value, EnvironmentVariableTarget.Process);
         BroadcastEnvironmentChange();
     }
@@ -39,15 +49,36 @@ public sealed class WindowsEnvironmentVariableStore : IEnvironmentVariableStore
     public IReadOnlyDictionary<string, string> GetProcessEnvironment() =>
         ToDictionary(System.Environment.GetEnvironmentVariables(EnvironmentVariableTarget.Process));
 
-    public IReadOnlyDictionary<string, string> GetUserPersistedEnvironment() =>
-        ToDictionary(System.Environment.GetEnvironmentVariables(EnvironmentVariableTarget.User));
+    public IReadOnlyDictionary<string, string> GetUserPersistedEnvironment()
+    {
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        using var key = Registry.CurrentUser.OpenSubKey(EnvironmentKeyPath);
+        if (key is null)
+        {
+            return result;
+        }
 
-    public bool IsPersistedInUserStore(string name) =>
-        System.Environment.GetEnvironmentVariable(name, EnvironmentVariableTarget.User) is not null;
+        foreach (var name in key.GetValueNames())
+        {
+            if (key.GetValue(name) is string value)
+            {
+                result[name] = value;
+            }
+        }
+
+        return result;
+    }
+
+    public bool IsPersistedInUserStore(string name)
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(EnvironmentKeyPath);
+        return key?.GetValue(name) is not null;
+    }
 
     public void RemoveFromUserStore(string name)
     {
-        System.Environment.SetEnvironmentVariable(name, null, EnvironmentVariableTarget.User);
+        using var key = Registry.CurrentUser.OpenSubKey(EnvironmentKeyPath, writable: true);
+        key?.DeleteValue(name, throwOnMissingValue: false);
         System.Environment.SetEnvironmentVariable(name, null, EnvironmentVariableTarget.Process);
         BroadcastEnvironmentChange();
     }
