@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Interactivity;
 using Sms.TaskTwo.ViewModels;
 
 namespace Sms.TaskTwo.Avalonia.Views;
@@ -92,10 +91,4 @@ public partial class MainWindow : Window
             gridRow.Classes.Add("userStore");
         }
     }
-
-    private void OnMinimizeClick(object? sender, RoutedEventArgs e) =>
-        WindowState = WindowState.Minimized;
-
-    private void OnCloseClick(object? sender, RoutedEventArgs e) =>
-        Close();
 }
