@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Sms.TaskTwo.Core.Models;
 using Sms.TaskTwo.Core.Services;
 
 namespace Sms.TaskTwo.ViewModels;
@@ -31,6 +32,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string? _addVariableError;
 
+    [ObservableProperty]
+    private string? _reloadEnvironmentMessage;
+
     partial void OnShowAllVariablesChanged(bool value) => SyncRowsFromService();
 
     partial void OnNewVariableNameChanged(string value) => AddVariableCommand.NotifyCanExecuteChanged();
@@ -39,6 +43,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void Refresh()
     {
         SyncRowsFromService();
+        RefreshProcessStates();
+    }
+
+    [RelayCommand]
+    private void ReloadEnvironment()
+    {
+        var result = _service.ReloadEnvironment();
+        ReloadEnvironmentMessage = result.Message;
         RefreshProcessStates();
     }
 
@@ -57,18 +69,23 @@ public sealed partial class MainWindowViewModel : ObservableObject
         NewVariableValue = string.Empty;
 
         var row = _service.GetRowSnapshot(name);
-        var viewModel = new EnvironmentVariableRowViewModel(row, _service);
-        viewModel.Removed += OnRowRemoved;
-        Rows.Insert(FindInsertIndexForCustomVariable(), viewModel);
+        Rows.Insert(FindInsertIndexForCustomVariable(), CreateRowViewModel(row));
     }
 
-    private void OnRowRemoved(object? sender, EventArgs e)
+    private EnvironmentVariableRowViewModel CreateRowViewModel(EnvironmentVariableRow row)
     {
-        if (sender is EnvironmentVariableRowViewModel row)
-        {
-            row.Removed -= OnRowRemoved;
-            Rows.Remove(row);
-        }
+        EnvironmentVariableRowViewModel? viewModel = null;
+        viewModel = new EnvironmentVariableRowViewModel(
+            row,
+            _service,
+            onCustomRemoved: () =>
+            {
+                if (viewModel is not null)
+                {
+                    Rows.Remove(viewModel);
+                }
+            });
+        return viewModel;
     }
 
     private int FindInsertIndexForCustomVariable()
@@ -93,10 +110,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         for (var index = Rows.Count - 1; index >= 0; index--)
         {
-            var row = Rows[index];
-            if (data.All(item => item.Field != row.Field))
+            if (data.All(item => item.Field != Rows[index].Field))
             {
-                row.Removed -= OnRowRemoved;
                 Rows.RemoveAt(index);
             }
         }
@@ -113,8 +128,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
             else
             {
-                viewModel = new EnvironmentVariableRowViewModel(row, _service);
-                viewModel.Removed += OnRowRemoved;
+                viewModel = CreateRowViewModel(row);
                 existingByField[row.Field] = viewModel;
             }
 

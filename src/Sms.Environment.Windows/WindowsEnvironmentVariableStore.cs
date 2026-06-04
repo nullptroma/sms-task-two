@@ -83,6 +83,25 @@ public sealed class WindowsEnvironmentVariableStore : IEnvironmentVariableStore
         BroadcastEnvironmentChange();
     }
 
+    public EnvironmentReloadResult ReloadEnvironment()
+    {
+        var variables = GetUserPersistedEnvironment();
+        foreach (var pair in variables)
+        {
+            System.Environment.SetEnvironmentVariable(pair.Key, pair.Value, EnvironmentVariableTarget.Process);
+        }
+
+        BroadcastEnvironmentChange();
+
+        return new EnvironmentReloadResult
+        {
+            Success = true,
+            Message = variables.Count == 0
+                ? "Пользовательских переменных для применения нет."
+                : $"Применено {variables.Count} переменных к текущему процессу и отправлено WM_SETTINGCHANGE для других приложений.",
+        };
+    }
+
     private static Dictionary<string, string> ToDictionary(System.Collections.IDictionary source)
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);

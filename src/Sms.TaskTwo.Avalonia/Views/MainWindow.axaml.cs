@@ -87,7 +87,7 @@ public partial class MainWindow : Window
             gridRow.Classes.Add("custom");
         }
 
-        if (row.IsPersistedInUserStore)
+        if (row.UseUserStore)
         {
             gridRow.Classes.Add("userStore");
         }

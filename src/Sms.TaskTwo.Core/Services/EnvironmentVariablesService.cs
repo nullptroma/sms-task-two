@@ -145,6 +145,14 @@ public sealed class EnvironmentVariablesService
     public string? GetProcessValue(string name) =>
         _store.GetProcessEnvironment().TryGetValue(name, out var value) ? value : null;
 
+    public EnvironmentReloadResult ReloadEnvironment()
+    {
+        var result = _store.ReloadEnvironment();
+        _log.WriteLine(
+            $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [INFO] Reload environment: success={result.Success}; {result.Message}");
+        return result;
+    }
+
     public void SaveValue(string name, string value)
     {
         var previous = _store.GetUserPersistedValue(name);
