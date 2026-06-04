@@ -77,8 +77,7 @@ dotnet run --project src/Sms.TaskTwo.Avalonia/Sms.TaskTwo.Avalonia.csproj
 ### Linux
 
 - Запись в `~/.config/environment.d/` (systemd `KEY=value`).
-- **Применить к сессии** (`ReloadEnvironment`): текущий процесс, `systemctl --user set-environment`, при наличии — `dbus-update-environment`.
-- Новые login-сессии могут потребовать перелогин — ограничение systemd.
+- **Применить к сессии** не поддерживается: переменные подхватываются после перезапуска login-сессии.
 
 ## Предположения (ТЗ)
 
