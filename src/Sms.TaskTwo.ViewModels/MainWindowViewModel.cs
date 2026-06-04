@@ -32,27 +32,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string? _addVariableError;
 
-    [ObservableProperty]
-    private string? _reloadEnvironmentMessage;
-
     partial void OnShowAllVariablesChanged(bool value) => SyncRowsFromService();
 
     partial void OnNewVariableNameChanged(string value) => AddVariableCommand.NotifyCanExecuteChanged();
 
     [RelayCommand]
-    private void Refresh()
-    {
-        SyncRowsFromService();
-        RefreshProcessStates();
-    }
-
-    [RelayCommand]
-    private void ReloadEnvironment()
-    {
-        var result = _service.ReloadEnvironment();
-        ReloadEnvironmentMessage = result.Message;
-        RefreshProcessStates();
-    }
+    private void Refresh() => SyncRowsFromService();
 
     [RelayCommand(CanExecute = nameof(CanAddVariable))]
     private void AddVariable()
@@ -141,16 +126,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 MoveItem(Rows, currentIndex, targetIndex);
             }
-        }
-
-        RefreshProcessStates();
-    }
-
-    private void RefreshProcessStates()
-    {
-        foreach (var row in Rows)
-        {
-            row.RefreshActualValue(_service.GetProcessValue(row.Field));
         }
     }
 

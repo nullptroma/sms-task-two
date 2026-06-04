@@ -19,6 +19,4 @@ public interface IEnvironmentVariableStore
     bool IsPersistedInUserStore(string name);
 
     void RemoveFromUserStore(string name);
-
-    EnvironmentReloadResult ReloadEnvironment();
 }

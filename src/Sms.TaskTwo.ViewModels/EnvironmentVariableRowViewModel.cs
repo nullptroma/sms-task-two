@@ -21,7 +21,6 @@ public sealed partial class EnvironmentVariableRowViewModel : ObservableObject
         _service = service;
         _onCustomRemoved = onCustomRemoved;
         ApplySnapshot(row, suppressSave: true);
-        RefreshActualValue(_service.GetProcessValue(Field));
     }
 
     public string Field { get; }
@@ -34,12 +33,6 @@ public sealed partial class EnvironmentVariableRowViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _useUserStore;
-
-    [ObservableProperty]
-    private string _actualValue = string.Empty;
-
-    public string ActualValueDisplay =>
-        string.IsNullOrEmpty(ActualValue) ? "<нет>" : ActualValue;
 
     [ObservableProperty]
     private string _requiredValue = string.Empty;
@@ -67,7 +60,6 @@ public sealed partial class EnvironmentVariableRowViewModel : ObservableObject
         if (value)
         {
             _service.SaveValue(Field, RequiredValue);
-            RefreshActualValue(_service.GetProcessValue(Field));
             return;
         }
 
@@ -82,10 +74,7 @@ public sealed partial class EnvironmentVariableRowViewModel : ObservableObject
         BeginLoad();
         RequiredValue = _service.GetDisplayValue(Field);
         EndLoad();
-        RefreshActualValue(_service.GetProcessValue(Field));
     }
-
-    partial void OnActualValueChanged(string value) => OnPropertyChanged(nameof(ActualValueDisplay));
 
     partial void OnRequiredValueChanged(string value)
     {
@@ -95,7 +84,6 @@ public sealed partial class EnvironmentVariableRowViewModel : ObservableObject
         }
 
         _service.SaveValue(Field, value);
-        RefreshActualValue(_service.GetProcessValue(Field));
     }
 
     public event EventHandler? RowAppearanceChanged;
@@ -115,11 +103,6 @@ public sealed partial class EnvironmentVariableRowViewModel : ObservableObject
         {
             EndLoad();
         }
-    }
-
-    public void RefreshActualValue(string? processValue)
-    {
-        ActualValue = processValue ?? string.Empty;
     }
 
     public void BeginLoad() => _isLoading = true;
