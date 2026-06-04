@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Sms.Environment.Linux/Sms.Environment.Linux.csproj" />
+    <Project Path="src/Sms.Environment.Windows/Sms.Environment.Windows.csproj" />
+    <Project Path="src/Sms.Environment/Sms.Environment.csproj" />
+    <Project Path="src/Sms.TaskTwo.Avalonia/Sms.TaskTwo.Avalonia.csproj" />
+    <Project Path="src/Sms.TaskTwo.Core/Sms.TaskTwo.Core.csproj" />
+    <Project Path="src/Sms.TaskTwo.ViewModels/Sms.TaskTwo.ViewModels.csproj" />
+  </Folder>
+</Solution>
