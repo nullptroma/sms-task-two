@@ -2,17 +2,12 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:Sms.TaskTwo.ViewModels;assembly=Sms.TaskTwo.ViewModels"
-        xmlns:app="clr-namespace:Sms.TaskTwo.Wpf"
-        xmlns:conv="clr-namespace:Sms.TaskTwo.Wpf.Converters"
-        Title="{x:Static app:AppResources.WindowTitle}"
+        Title="Тестовое WPF-приложение для SmartMealService"
         Width="960"
         Height="600"
         MinWidth="760"
         MinHeight="480"
         Background="#F5F5F5">
-  <Window.Resources>
-    <conv:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVisibility" />
-  </Window.Resources>
   <Border CornerRadius="12"
           Background="White"
           BorderBrush="#C8C8C8"
@@ -56,41 +51,11 @@
                    VerticalAlignment="Center" />
         <Grid Grid.Column="1" Margin="8,0,0,0">
           <TextBox Text="{Binding NewVariableName, UpdateSourceTrigger=PropertyChanged}" />
-          <TextBlock Text="Имя переменной"
-                     IsHitTestVisible="False"
-                     Margin="6,0,0,0"
-                     VerticalAlignment="Center"
-                     Foreground="#9E9E9E">
-            <TextBlock.Style>
-              <Style TargetType="TextBlock">
-                <Setter Property="Visibility" Value="Collapsed" />
-                <Style.Triggers>
-                  <DataTrigger Binding="{Binding NewVariableName}" Value="">
-                    <Setter Property="Visibility" Value="Visible" />
-                  </DataTrigger>
-                </Style.Triggers>
-              </Style>
-            </TextBlock.Style>
-          </TextBlock>
+          <TextBlock Text="Имя переменной" Style="{StaticResource NameWatermarkStyle}" />
         </Grid>
         <Grid Grid.Column="2" Margin="8,0,0,0">
           <TextBox Text="{Binding NewVariableValue, UpdateSourceTrigger=PropertyChanged}" />
-          <TextBlock Text="Значение"
-                     IsHitTestVisible="False"
-                     Margin="6,0,0,0"
-                     VerticalAlignment="Center"
-                     Foreground="#9E9E9E">
-            <TextBlock.Style>
-              <Style TargetType="TextBlock">
-                <Setter Property="Visibility" Value="Collapsed" />
-                <Style.Triggers>
-                  <DataTrigger Binding="{Binding NewVariableValue}" Value="">
-                    <Setter Property="Visibility" Value="Visible" />
-                  </DataTrigger>
-                </Style.Triggers>
-              </Style>
-            </TextBlock.Style>
-          </TextBlock>
+          <TextBlock Text="Значение" Style="{StaticResource ValueWatermarkStyle}" />
         </Grid>
         <Button Grid.Column="3"
                 Content="Добавить"
@@ -99,12 +64,11 @@
                 Margin="8,0,0,0" />
       </Grid>
 
-      <StackPanel Grid.Row="2"
-                  Margin="12,4,12,0">
-        <TextBlock Foreground="#C62828"
-                   Text="{Binding AddVariableError}"
-                   Visibility="{Binding AddVariableError, Converter={StaticResource StringNotEmptyToVisibility}}" />
-      </StackPanel>
+      <TextBlock Grid.Row="2"
+                 Margin="12,4,12,0"
+                 Foreground="#C62828"
+                 Text="{Binding AddVariableError}"
+                 Visibility="{Binding HasAddVariableError, Converter={StaticResource BooleanToVisibility}}" />
 
       <Border Grid.Row="3"
               Margin="12,4,12,12"
@@ -115,9 +79,8 @@
               BorderThickness="1">
         <DataGrid x:Name="VariablesGrid"
                   Style="{StaticResource RoundedGridStyle}"
-                  ItemsSource="{Binding Rows}"
-                  LoadingRow="OnLoadingRow"
-                  UnloadingRow="OnUnloadingRow">
+                  RowStyle="{StaticResource VariableRowStyle}"
+                  ItemsSource="{Binding Rows}">
           <DataGrid.Columns>
             <DataGridTemplateColumn Header=""
                                     Width="44">

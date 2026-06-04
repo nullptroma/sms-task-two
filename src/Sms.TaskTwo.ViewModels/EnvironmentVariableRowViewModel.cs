@@ -36,6 +36,7 @@ public sealed partial class EnvironmentVariableRowViewModel : ObservableObject
     private bool _useUserStore;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ActualValueDisplay))]
     private string _actualValue = string.Empty;
 
     public string ActualValueDisplay =>
@@ -49,8 +50,6 @@ public sealed partial class EnvironmentVariableRowViewModel : ObservableObject
 
     partial void OnUseUserStoreChanged(bool value)
     {
-        RowAppearanceChanged?.Invoke(this, EventArgs.Empty);
-
         if (_isLoading)
         {
             return;
@@ -58,9 +57,7 @@ public sealed partial class EnvironmentVariableRowViewModel : ObservableObject
 
         if (IsFromAppSettings && !value)
         {
-            BeginLoad();
-            UseUserStore = true;
-            EndLoad();
+            RunWithoutSave(() => UseUserStore = true);
             return;
         }
 
@@ -79,13 +76,9 @@ public sealed partial class EnvironmentVariableRowViewModel : ObservableObject
         }
 
         _service.DeleteFromUserStore(Field);
-        BeginLoad();
-        RequiredValue = _service.GetDisplayValue(Field);
-        EndLoad();
+        RunWithoutSave(() => RequiredValue = _service.GetRequiredValue(Field));
         RefreshActualValue(_service.GetProcessValue(Field));
     }
-
-    partial void OnActualValueChanged(string value) => OnPropertyChanged(nameof(ActualValueDisplay));
 
     partial void OnRequiredValueChanged(string value)
     {
@@ -98,22 +91,22 @@ public sealed partial class EnvironmentVariableRowViewModel : ObservableObject
         RefreshActualValue(_service.GetProcessValue(Field));
     }
 
-    public event EventHandler? RowAppearanceChanged;
-
     public void ApplySnapshot(EnvironmentVariableRow row, bool suppressSave = false)
     {
         if (suppressSave)
         {
-            BeginLoad();
+            RunWithoutSave(ApplyValues);
+        }
+        else
+        {
+            ApplyValues();
         }
 
-        RequiredValue = row.Value;
-        Comment = row.Comment;
-        UseUserStore = row.IsFromAppSettings || row.IsPersistedInUserStore;
-
-        if (suppressSave)
+        void ApplyValues()
         {
-            EndLoad();
+            RequiredValue = row.Value;
+            Comment = row.Comment;
+            UseUserStore = row.IsFromAppSettings || row.IsPersistedInUserStore;
         }
     }
 
@@ -121,10 +114,6 @@ public sealed partial class EnvironmentVariableRowViewModel : ObservableObject
     {
         ActualValue = processValue ?? string.Empty;
     }
-
-    public void BeginLoad() => _isLoading = true;
-
-    public void EndLoad() => _isLoading = false;
 
     partial void OnCommentChanged(string value)
     {
@@ -134,5 +123,18 @@ public sealed partial class EnvironmentVariableRowViewModel : ObservableObject
         }
 
         _service.SaveComment(Field, value);
+    }
+
+    private void RunWithoutSave(Action action)
+    {
+        _isLoading = true;
+        try
+        {
+            action();
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 }

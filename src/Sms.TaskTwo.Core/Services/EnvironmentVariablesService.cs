@@ -36,12 +36,11 @@ public sealed class EnvironmentVariablesService
         _options = options.Value;
         _log = log;
         _configuredNames = new HashSet<string>(_options.Names, StringComparer.Ordinal);
+        ReloadMetadata();
     }
 
     public void EnsureConfiguredVariablesExist()
     {
-        ReloadMetadata();
-
         foreach (var name in _options.Names)
         {
             if (_store.IsPersistedInUserStore(name))
@@ -51,8 +50,7 @@ public sealed class EnvironmentVariablesService
 
             var value = ResolveRequiredValue(name);
             _store.Set(name, value);
-            _log.WriteLine(
-                $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [INFO] Created configured variable: {name}={value}");
+            LogInfo($"Created configured variable: {name}={value}");
         }
     }
 
@@ -97,7 +95,6 @@ public sealed class EnvironmentVariablesService
 
     public bool TryAddCustomVariable(string name, string value, out string? errorMessage)
     {
-        ReloadMetadata();
         name = name.Trim();
 
         if (string.IsNullOrWhiteSpace(name))
@@ -127,20 +124,16 @@ public sealed class EnvironmentVariablesService
         _customNames.Add(name);
         PersistCustomNames();
         _store.Set(name, value);
-        _log.WriteLine(
-            $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [INFO] Created custom variable: {name}={value}");
+        LogInfo($"Created custom variable: {name}={value}");
 
         errorMessage = null;
         return true;
     }
 
-    public EnvironmentVariableRow GetRowSnapshot(string name)
-    {
-        ReloadMetadata();
-        return CreateRow(name, ResolveRequiredValue(name));
-    }
+    public EnvironmentVariableRow GetRowSnapshot(string name) =>
+        CreateRow(name, ResolveRequiredValue(name));
 
-    public string GetDisplayValue(string name) => ResolveRequiredValue(name);
+    public string GetRequiredValue(string name) => ResolveRequiredValue(name);
 
     public string? GetProcessValue(string name) =>
         _store.GetProcessEnvironment().TryGetValue(name, out var value) ? value : null;
@@ -149,8 +142,7 @@ public sealed class EnvironmentVariablesService
     {
         var previous = _store.GetUserPersistedValue(name);
         _store.Set(name, value);
-        _log.WriteLine(
-            $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [INFO] Changed value: {name}={value} (previous: {previous ?? "<none>"})");
+        LogInfo($"Changed value: {name}={value} (previous: {previous ?? "<none>"})");
     }
 
     public void SaveComment(string name, string comment)
@@ -158,22 +150,18 @@ public sealed class EnvironmentVariablesService
         var previous = _comments.GetValueOrDefault(name, string.Empty);
         _comments[name] = comment;
         PersistComments();
-        _log.WriteLine(
-            $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [INFO] Changed comment: {name}={comment} (previous: {(string.IsNullOrEmpty(previous) ? "<none>" : previous)})");
+        LogInfo($"Changed comment: {name}={comment} (previous: {(string.IsNullOrEmpty(previous) ? "<none>" : previous)})");
     }
 
     public void RemoveVariable(string name)
     {
-        ReloadMetadata();
-
         if (IsCustom(name))
         {
             _customNames.Remove(name);
             PersistCustomNames();
             _comments.Remove(name);
             PersistComments();
-            _log.WriteLine(
-                $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [INFO] Removed custom variable from list: {name}");
+            LogInfo($"Removed custom variable from list: {name}");
         }
 
         DeleteFromUserStore(name);
@@ -188,8 +176,7 @@ public sealed class EnvironmentVariablesService
 
         var previous = _store.GetUserPersistedValue(name);
         _store.RemoveFromUserStore(name);
-        _log.WriteLine(
-            $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [INFO] Removed from user store: {name} (previous: {previous ?? "<none>"})");
+        LogInfo($"Removed from user store: {name} (previous: {previous ?? "<none>"})");
     }
 
     public bool IsCustom(string name) => _customNames.Contains(name, StringComparer.Ordinal);
@@ -227,12 +214,7 @@ public sealed class EnvironmentVariablesService
 
         if (_configuredNames.Contains(name) || _customNames.Contains(name))
         {
-            if (_options.Defaults.TryGetValue(name, out var defaultValue))
-            {
-                return defaultValue;
-            }
-
-            return string.Empty;
+            return _options.Defaults.TryGetValue(name, out var defaultValue) ? defaultValue : string.Empty;
         }
 
         return string.Empty;
@@ -252,8 +234,7 @@ public sealed class EnvironmentVariablesService
         }
         catch (JsonException ex)
         {
-            _log.WriteLine(
-                $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [WARN] Failed to parse custom variables {_options.CustomVariablesVariableName}: {ex.Message}");
+            LogWarn($"Failed to parse custom variables {_options.CustomVariablesVariableName}: {ex.Message}");
             return [];
         }
     }
@@ -279,8 +260,7 @@ public sealed class EnvironmentVariablesService
         }
         catch (JsonException ex)
         {
-            _log.WriteLine(
-                $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [WARN] Failed to parse comments variable {_options.CommentsVariableName}: {ex.Message}");
+            LogWarn($"Failed to parse comments variable {_options.CommentsVariableName}: {ex.Message}");
             return new Dictionary<string, string>(StringComparer.Ordinal);
         }
     }
@@ -290,4 +270,10 @@ public sealed class EnvironmentVariablesService
         var json = JsonSerializer.Serialize(_comments, JsonOptions);
         _store.Set(_options.CommentsVariableName, json);
     }
+
+    private void LogInfo(string message) =>
+        _log.WriteLine($"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [INFO] {message}");
+
+    private void LogWarn(string message) =>
+        _log.WriteLine($"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [WARN] {message}");
 }

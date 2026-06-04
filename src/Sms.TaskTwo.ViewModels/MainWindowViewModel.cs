@@ -30,7 +30,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private string _newVariableValue = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAddVariableError))]
     private string? _addVariableError;
+
+    public bool HasAddVariableError => !string.IsNullOrEmpty(AddVariableError);
 
     partial void OnShowAllVariablesChanged(bool value) => SyncRowsFromService();
 
@@ -59,18 +62,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private EnvironmentVariableRowViewModel CreateRowViewModel(EnvironmentVariableRow row)
     {
-        EnvironmentVariableRowViewModel? viewModel = null;
-        viewModel = new EnvironmentVariableRowViewModel(
+        var field = row.Field;
+        return new EnvironmentVariableRowViewModel(
             row,
             _service,
             onCustomRemoved: () =>
             {
-                if (viewModel is not null)
+                var existing = Rows.FirstOrDefault(r => r.Field == field);
+                if (existing is not null)
                 {
-                    Rows.Remove(viewModel);
+                    Rows.Remove(existing);
                 }
             });
-        return viewModel;
     }
 
     private int FindInsertIndexForCustomVariable()
@@ -128,11 +131,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
         }
 
-        RefreshProcessStates();
-    }
-
-    private void RefreshProcessStates()
-    {
         foreach (var row in Rows)
         {
             row.RefreshActualValue(_service.GetProcessValue(row.Field));

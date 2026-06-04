@@ -57,7 +57,7 @@
                   Spacing="2">
         <TextBlock Foreground="#C62828"
                    Text="{Binding AddVariableError}"
-                   IsVisible="{Binding AddVariableError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                   IsVisible="{Binding HasAddVariableError}" />
       </StackPanel>
 
       <Border Grid.Row="3"
