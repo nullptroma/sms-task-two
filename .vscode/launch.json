@@ -13,6 +13,17 @@
       "stopAtEntry": false
     },
     {
+      "name": "WPF (Debug)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-wpf",
+      "program": "${workspaceFolder}/src/Sms.TaskTwo.Wpf/bin/Debug/net8.0-windows/Sms.TaskTwo.Wpf.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/Sms.TaskTwo.Wpf/bin/Debug/net8.0-windows",
+      "console": "integratedTerminal",
+      "stopAtEntry": false
+    },
+    {
       "name": "Attach",
       "type": "coreclr",
       "request": "attach"

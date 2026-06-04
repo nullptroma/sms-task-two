@@ -127,6 +127,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 MoveItem(Rows, currentIndex, targetIndex);
             }
         }
+
+        RefreshProcessStates();
+    }
+
+    private void RefreshProcessStates()
+    {
+        foreach (var row in Rows)
+        {
+            row.RefreshActualValue(_service.GetProcessValue(row.Field));
+        }
     }
 
     private static void MoveItem(

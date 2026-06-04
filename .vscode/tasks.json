@@ -42,6 +42,33 @@
       "problemMatcher": "$msCompile"
     },
     {
+      "label": "build-wpf",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/src/Sms.TaskTwo.Wpf/Sms.TaskTwo.Wpf.csproj",
+        "/property:GenerateFullPaths=true",
+        "/consoleloggerparameters:NoSummary;ForceNoAlign"
+      ],
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "run-wpf",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "run",
+        "--project",
+        "${workspaceFolder}/src/Sms.TaskTwo.Wpf/Sms.TaskTwo.Wpf.csproj",
+        "--no-build"
+      ],
+      "group": "none",
+      "problemMatcher": "$msCompile",
+      "dependsOn": "build-wpf"
+    },
+    {
       "label": "run-avalonia",
       "command": "dotnet",
       "type": "process",

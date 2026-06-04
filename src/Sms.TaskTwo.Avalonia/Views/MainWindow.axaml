@@ -99,6 +99,11 @@
                                 Binding="{Binding RequiredValue, Mode=TwoWay}"
                                 Width="2*"
                                 MinWidth="140" />
+            <DataGridTextColumn Header="Актуальное значение"
+                                Binding="{Binding ActualValueDisplay}"
+                                IsReadOnly="True"
+                                Width="2*"
+                                MinWidth="140" />
             <DataGridTextColumn Header="Комментарий"
                                 Binding="{Binding Comment, Mode=TwoWay}"
                                 Width="240"

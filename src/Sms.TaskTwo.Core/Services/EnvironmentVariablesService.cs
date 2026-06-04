@@ -142,6 +142,9 @@ public sealed class EnvironmentVariablesService
 
     public string GetDisplayValue(string name) => ResolveRequiredValue(name);
 
+    public string? GetProcessValue(string name) =>
+        _store.GetProcessEnvironment().TryGetValue(name, out var value) ? value : null;
+
     public void SaveValue(string name, string value)
     {
         var previous = _store.GetUserPersistedValue(name);

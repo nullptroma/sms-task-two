@@ -1,0 +1,24 @@
+<Application x:Class="Sms.TaskTwo.Wpf.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Startup="OnStartup"
+             Exit="OnExit">
+  <Application.Resources>
+    <Style x:Key="RoundedGridStyle" TargetType="DataGrid">
+      <Setter Property="RowHeight" Value="32" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="GridLinesVisibility" Value="All" />
+      <Setter Property="HeadersVisibility" Value="Column" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CanUserReorderColumns" Value="False" />
+      <Setter Property="CanUserResizeColumns" Value="True" />
+      <Setter Property="CanUserSortColumns" Value="False" />
+      <Setter Property="AutoGenerateColumns" Value="False" />
+    </Style>
+    <Style TargetType="DataGridColumnHeader">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Padding" Value="8,4" />
+    </Style>
+  </Application.Resources>
+</Application>
